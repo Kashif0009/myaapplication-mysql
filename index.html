@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Internal Marks Entry</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --muted: #94a3b8;
+      --text: #e5e7eb;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --border: #1f2937;
+    }
+    html, body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #0b1020, #121a2e);
+      color: var(--text);
+    }
+    .container {
+      max-width: 1100px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      backdrop-filter: blur(6px);
+    }
+    h1 {
+      margin: 0 0 12px 0;
+      font-size: 22px;
+      letter-spacing: 0.3px;
+    }
+    .row {
+      display: grid;
+      gap: 12px;
+    }
+    @media (min-width: 768px) {
+      .row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+      .row.cols-2 { grid-template-columns: 1fr 1fr; }
+    }
+    label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+    input[type="text"], input[type="number"], input[type="date"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      outline: none;
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .inline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0 0;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.primary { background: var(--accent); color: #06120a; border-color: transparent; }
+    .btn.danger { background: var(--danger); color: #fff; border-color: transparent; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 10px;
+      text-align: left;
+      font-size: 14px;
+    }
+    thead th {
+      background: #0f172a;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    tbody tr:hover { background: rgba(255,255,255,0.03); }
+    .error {
+      color: #fecaca;
+      background: #7f1d1d;
+      border: 1px solid #991b1b;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+      display: none;
+      font-size: 13px;
+    }
+    .success {
+      color: #dcfce7;
+      background: #052e1a;
+      border: 1px solid #064e3b;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+      display: none;
+      font-size: 13px;
+    }
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Internal Marks Entry (CIE/TA out of 25)</h1>
+
+      <div class="row cols-3">
+        <div>
+          <label>Exam date</label>
+          <input type="date" id="examDate" />
+        </div>
+        <div>
+          <label>Default subject for all</label>
+          <select id="defaultSubject">
+            <option value="">— Select subject —</option>
+            <option>Mathematics</option>
+            <option>Physics</option>
+            <option>Chemistry</option>
+            <option>English</option>
+            <option>Computer Science</option>
+          </select>
+          <div class="inline">
+            <input type="checkbox" id="applyAll" />
+            <label for="applyAll">Apply this subject to all students</label>
+          </div>
+        </div>
+        <div class="toolbar" style="align-items:flex-end;">
+          <button class="btn" id="addRowBtn">Add student</button>
+          <button class="btn danger" id="clearAllBtn">Clear all</button>
+        </div>
+      </div>
+
+      <table id="marksTable">
+        <thead>
+          <tr>
+            <th style="width:16%">Name</th>
+            <th style="width:14%">Roll No</th>
+            <th style="width:20%">Subject</th>
+            <th style="width:14%">CIE (0–25)</th>
+            <th style="width:14%">TA (0–25)</th>
+            <th style="width:12%">Remove</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+
+      <div class="toolbar" style="margin-top:12px;">
+        <button class="btn primary" id="saveBtn">Validate & Preview</button>
+        <button class="btn" id="downloadBtn" disabled>Download JSON</button>
+      </div>
+
+      <div class="note">Tip: Toggle “Apply this subject to all students” to auto‑fill subjects for every row. Marks must be integers between 0 and 25.</div>
+
+      <div class="error" id="errorBox"></div>
+      <div class="success" id="successBox"></div>
+    </div>
+  </div>
+
+  <script>
+    const tbody = document.getElementById('tbody');
+    const addRowBtn = document.getElementById('addRowBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const applyAll = document.getElementById('applyAll');
+    const defaultSubject = document.getElementById('defaultSubject');
+    const examDate = document.getElementById('examDate');
+    const saveBtn = document.getElementById('saveBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const errorBox = document.getElementById('errorBox');
+    const successBox = document.getElementById('successBox');
+
+    const subjectOptions = [
+      '', 'Mathematics', 'Physics', 'Chemistry', 'English', 'Computer Science'
+    ];
+
+    function subjectSelectTemplate(value = '') {
+      return `
+        <select class="subject">
+          ${subjectOptions.map(s => `<option ${s===value?'selected':''}>${s || '— Select subject —'}</option>`).join('')}
+        </select>
+      `;
+    }
+
+    function addRow(prefill = {}) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="text" class="name" placeholder="Student name" value="${prefill.name || ''}"/></td>
+        <td><input type="text" class="roll" placeholder="Roll number" value="${prefill.roll || ''}"/></td>
+        <td>${subjectSelectTemplate(prefill.subject || '')}</td>
+        <td><input type="number" class="cie" min="0" max="25" inputmode="numeric" placeholder="0-25" value="${prefill.cie ?? ''}"/></td>
+        <td><input type="number" class="ta" min="0" max="25" inputmode="numeric" placeholder="0-25" value="${prefill.ta ?? ''}"/></td>
+        <td><button class="btn danger remove">Remove</button></td>
+      `;
+      tbody.appendChild(tr);
+      attachRowHandlers(tr);
+      applyDefaultSubjectIfNeeded(tr);
+    }
+
+    function attachRowHandlers(tr) {
+      tr.querySelector('.remove').addEventListener('click', () => {
+        tr.remove();
+        hideMsg();
+      });
+      for (const cls of ['cie','ta']) {
+        const el = tr.querySelector('.' + cls);
+        el.addEventListener('input', () => clampMarks(el));
+      }
+    }
+
+    function clampMarks(input) {
+      const v = input.value.trim();
+      if (v === '') return;
+      let n = Number.parseInt(v, 10);
+      if (Number.isNaN(n)) { input.value = ''; return; }
+      if (n < 0) n = 0;
+      if (n > 25) n = 25;
+      input.value = String(n);
+    }
+
+    function applyDefaultSubjectIfNeeded(tr) {
+      if (!applyAll.checked) return;
+      const sel = tr.querySelector('.subject');
+      sel.value = defaultSubject.value || '— Select subject —';
+    }
+
+    function applyDefaultSubjectToAllRows() {
+      const rows = tbody.querySelectorAll('tr');
+      rows.forEach(tr => applyDefaultSubjectIfNeeded(tr));
+    }
+
+    addRowBtn.addEventListener('click', () => {
+      addRow();
+      hideMsg();
+    });
+
+    clearAllBtn.addEventListener('click', () => {
+      tbody.innerHTML = '';
+      hideMsg();
+    });
+
+    applyAll.addEventListener('change', () => {
+      applyDefaultSubjectToAllRows();
+      hideMsg();
+    });
+
+    defaultSubject.addEventListener('change', () => {
+      applyDefaultSubjectToAllRows();
+      hideMsg();
+    });
+
+    function collectData() {
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      return rows.map(tr => ({
+        name: tr.querySelector('.name').value.trim(),
+        roll_no: tr.querySelector('.roll').value.trim(),
+        subject: tr.querySelector('.subject').value === '— Select subject —' ? '' : tr.querySelector('.subject').value,
+        cie: tr.querySelector('.cie').value.trim(),
+        ta: tr.querySelector('.ta').value.trim()
+      }));
+    }
+
+    function validateData() {
+      const errors = [];
+      const dateVal = examDate.value;
+      if (!dateVal) errors.push('Exam date is required.');
+      const data = collectData();
+      if (data.length === 0) errors.push('Add at least one student row.');
+      const seenRolls = new Set();
+      data.forEach((r, idx) => {
+        const rowNum = idx + 1;
+        if (!r.name) errors.push(`Row ${rowNum}: name is required.`);
+        if (!r.roll_no) errors.push(`Row ${rowNum}: roll number is required.`);
+        if (!r.subject) errors.push(`Row ${rowNum}: subject is required.`);
+        const cie = Number.parseInt(r.cie, 10);
+        const ta = Number.parseInt(r.ta, 10);
+        if (Number.isNaN(cie) || cie < 0 || cie > 25) errors.push(`Row ${rowNum}: CIE must be 0–25.`);
+        if (Number.isNaN(ta) || ta < 0 || ta > 25) errors.push(`Row ${rowNum}: TA must be 0–25.`);
+        if (r.roll_no) {
+          const key = r.roll_no.toLowerCase();
+          if (seenRolls.has(key)) errors.push(`Duplicate roll number: ${r.roll_no}`);
+          seenRolls.add(key);
+        }
+      });
+      return { ok: errors.length === 0, errors };
+    }
+
+    function payload() {
+      const dateVal = examDate.value;
+      const rows = collectData().map(r => ({
+        name: r.name,
+        roll_no: r.roll_no,
+        subject: r.subject,
+        exam_date: dateVal,
+        cie: Number.parseInt(r.cie, 10),
+        ta: Number.parseInt(r.ta, 10)
+      }));
+      return {
+        exam_date: dateVal,
+        same_subject_for_all: !!applyAll.checked,
+        default_subject: defaultSubject.value || '',
+        students: rows
+      };
+    }
+
+    function showError(msgs) {
+      errorBox.style.display = 'block';
+      errorBox.innerHTML = Array.isArray(msgs) ? msgs.map(m => `• ${m}`).join('<br>') : msgs;
+      successBox.style.display = 'none';
+    }
+
+    function showSuccess(text) {
+      successBox.style.display = 'block';
+      successBox.textContent = text;
+      errorBox.style.display = 'none';
+    }
+
+    function hideMsg() {
+      errorBox.style.display = 'none';
+      successBox.style.display = 'none';
+    }
+
+    function downloadJSON(obj, filename = 'marks.json') {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    saveBtn.addEventListener('click', () => {
+      const v = validateData();
+      if (!v.ok) {
+        showError(v.errors);
+        downloadBtn.disabled = true;
+        return;
+      }
+      const data = payload();
+      showSuccess(`Validation passed. ${data.students.length} student(s) ready. Click "Download JSON" to save.`);
+      downloadBtn.disabled = false;
+      // Store for download click
+      downloadBtn.dataset.payload = JSON.stringify(data);
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const stored = downloadBtn.dataset.payload;
+      if (!stored) return;
+      downloadJSON(JSON.parse(stored));
+    });
+
+    // start with one empty row
+    addRow();
+  </script>
+</body>
+</html>
